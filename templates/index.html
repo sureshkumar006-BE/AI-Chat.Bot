@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gemini Chatbot</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+  <div class="chat-container">
+    <header>
+      <h1>🤖Suresh AI Chat</h1>
+      <button id="toggle-theme">🌓</button>
+    </header>
+
+    <div id="chatbox" class="chatbox"></div>
+
+    <form id="chat-form" class="chat-form">
+      <input type="text" id="message" name="message" placeholder="Type your message... 😊" autocomplete="off" required />
+      <button type="submit">➤</button>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("chat-form");
+    const chatbox = document.getElementById("chatbox");
+    const toggleTheme = document.getElementById("toggle-theme");
+    const body = document.body;
+
+    function appendMessage(sender, text) {
+      const msgDiv = document.createElement("div");
+      msgDiv.className = sender === "You" ? "chat-bubble user" : "chat-bubble bot";
+
+      msgDiv.innerHTML = `
+        <div class="avatar">
+          <img src="${sender === 'You' ? '/static/user.png' : '/static/bot.png'}" alt="avatar">
+        </div>
+        <div class="bubble-content">
+          <span>${text}</span>
+          ${sender !== "You" ? `<div class="reactions">❤️ 😂 👍 👎</div>` : ""}
+        </div>
+      `;
+
+      chatbox.appendChild(msgDiv);
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("message");
+      const message = input.value;
+      appendMessage("You", message);
+      input.value = "";
+
+      const response = await fetch("/chat", {
+        method: "POST",
+        body: new URLSearchParams({ message }),
+        headers: { "Content-Type": "application/x-www-form-urlencoded" }
+      });
+
+      const data = await response.json();
+      appendMessage("Gemini", data.response);
+    });
+
+    toggleTheme.onclick = () => {
+      body.classList.toggle("dark-mode");
+    };
+  </script>
+</body>
+</html>
